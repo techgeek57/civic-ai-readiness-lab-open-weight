@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Educational screening tool for responsible AI use cases in public agencies.">
+  <title>Civic AI Readiness Lab</title>
+  <style>
+    :root {
+      --navy-950: #081c2e; --navy-900: #0d2b45; --navy-700: #1b4d6e;
+      --teal-700: #0f766e; --teal-600: #0d9488; --teal-50: #effcf9;
+      --ink: #172b3a; --muted: #52677a; --border: #d5e0e8; --border-strong: #afc2d1;
+      --surface: #ffffff; --page: #f1f5f8; --focus: #f59e0b;
+      --shadow: 0 14px 36px rgba(8, 28, 46, .09); --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; line-height: 1.55; color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #eaf2f6 0, var(--page) 22rem);
+    }
+    button, input { font: inherit; }
+    h1, h2, h3, p { margin-top: 0; }
+    .container { width: min(1180px, calc(100% - 2.5rem)); margin-inline: auto; }
+    .skip-link {
+      position: absolute; left: 1rem; top: -4rem; z-index: 10; padding: .65rem .9rem;
+      color: #fff; background: var(--navy-950); border-radius: .5rem; font-weight: 700;
+    }
+    .skip-link:focus { top: 1rem; }
+    :where(a, button, input, [tabindex]):focus-visible {
+      outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 2px var(--navy-950);
+    }
+    .site-header {
+      padding: 2.35rem 0 2.55rem; color: #fff; border-bottom: 4px solid var(--teal-600);
+      background: linear-gradient(120deg, var(--navy-950), var(--navy-900) 58%, #0b4e5d);
+    }
+    .header-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 1.05rem; }
+    .brand-mark {
+      display: grid; place-items: center; flex: 0 0 3.3rem; height: 3.3rem;
+      color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28);
+      border-radius: 12px; font-size: .82rem; font-weight: 800; letter-spacing: .08em;
+    }
+    .eyebrow { margin-bottom: .35rem; color: #9ee6dd; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin-bottom: .35rem; font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.12; letter-spacing: -.025em; }
+    .subtitle { max-width: 42rem; margin-bottom: 0; color: #d6e6ef; font-size: clamp(1rem, 1.8vw, 1.16rem); }
+    .education-pill {
+      flex: 0 0 auto; margin: 0; padding: .45rem .8rem; color: #d8fff8; background: rgba(13, 148, 136, .22);
+      border: 1px solid rgba(153, 246, 228, .45); border-radius: 999px; font-size: .8rem; font-weight: 700; white-space: nowrap;
+    }
+    .page-shell { padding: 2rem 0 3.75rem; }
+    .disclaimer {
+      display: flex; gap: .9rem; align-items: flex-start; margin-bottom: 1.5rem; padding: 1.05rem 1.2rem;
+      background: #fffaf0; border: 1px solid #ecd7a7; border-left: 5px solid #c47b08; border-radius: 10px;
+    }
+    .disclaimer-icon {
+      display: grid; place-items: center; flex: 0 0 1.55rem; height: 1.55rem; color: #fff;
+      background: #a65e00; border-radius: 50%; font-weight: 800; font-size: .86rem;
+    }
+    .disclaimer h2 { margin-bottom: .2rem; color: #6e3f00; font-size: .95rem; }
+    .disclaimer p { margin: 0; color: #674a1c; font-size: .91rem; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr); gap: 1.5rem; align-items: start; }
+    .side-stack { display: grid; gap: 1.5rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: clamp(1.2rem, 2.4vw, 1.75rem);
+    }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .55rem; }
+    .section-kicker { margin-bottom: .25rem; color: var(--teal-700); font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h2 { margin-bottom: 0; color: var(--navy-900); font-size: 1.38rem; line-height: 1.25; }
+    h3 { margin-bottom: .65rem; color: var(--navy-900); font-size: .95rem; }
+    .step-label { padding: .28rem .58rem; color: var(--navy-700); background: #edf4f8; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+    .section-intro { margin-bottom: 1.25rem; color: var(--muted); font-size: .94rem; }
+    .form-notice {
+      margin: 0; padding: .7rem .85rem; color: #0b5f59; background: var(--teal-50);
+      border: 1px solid #9bdcd0; border-radius: 9px; font-size: .9rem; font-weight: 650;
+    }
+    .screening-form { display: grid; gap: 1.05rem; }
+    .field-group > label { display: inline-block; margin-bottom: .28rem; color: var(--navy-900); font-weight: 750; }
+    .required-mark { color: #b42318; }
+    .field-help { margin-bottom: .55rem; color: var(--muted); font-size: .84rem; }
+    .text-input {
+      width: 100%; padding: .78rem .9rem; color: var(--ink); background: #fff;
+      border: 1px solid var(--border-strong); border-radius: 9px;
+    }
+    .text-input::placeholder { color: #718394; }
+    .text-input:hover { border-color: var(--teal-600); }
+    .question-set { min-width: 0; margin: 0; padding: 1rem; background: #f9fbfc; border: 1px solid var(--border); border-radius: 10px; }
+    .question-set legend { padding: 0 .35rem; color: var(--navy-900); font-weight: 750; line-height: 1.4; }
+    .question-set .field-help { margin-bottom: .75rem; }
+    .radio-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .radio-option {
+      display: flex; align-items: center; gap: .55rem; padding: .62rem .75rem; color: var(--navy-900);
+      background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer; font-weight: 650;
+    }
+    .radio-option:hover { border-color: var(--teal-600); background: var(--teal-50); }
+    .radio-option:has(input:checked) { border-color: var(--teal-700); background: var(--teal-50); box-shadow: inset 0 0 0 1px var(--teal-700); }
+    .radio-option input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--teal-700); }
+    .form-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: .25rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 2.8rem; padding: .68rem 1.1rem;
+      border: 1px solid transparent; border-radius: 9px; cursor: pointer; font-weight: 750;
+      transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .button:not(:disabled):hover { transform: translateY(-1px); }
+    .button:disabled, .example-button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .button-primary { color: #fff; background: var(--teal-700); box-shadow: 0 6px 16px rgba(15, 118, 110, .2); }
+    .button-primary:not(:disabled):hover { background: #0b5f59; }
+    .button-secondary { color: var(--navy-900); background: #fff; border-color: var(--border-strong); }
+    .button-secondary:not(:disabled):hover { background: #edf4f8; border-color: var(--navy-700); }
+    .examples-panel { border-top: 4px solid var(--teal-600); }
+    .example-list { display: grid; gap: .65rem; }
+    .example-button {
+      display: grid; grid-template-columns: 1fr auto; gap: .15rem .75rem; width: 100%; padding: .8rem .9rem;
+      text-align: left; color: var(--ink); background: #f9fbfc; border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    }
+    .example-button:not(:disabled):hover { background: var(--teal-50); border-color: var(--teal-600); }
+    .example-title { color: var(--navy-900); font-weight: 750; }
+    .example-description { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; line-height: 1.4; }
+    .example-arrow { color: var(--teal-700); font-weight: 800; }
+    .result-panel { border-top: 4px solid var(--navy-700); }
+    .result-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+    .status-badge {
+      flex: 0 0 auto; padding: .32rem .65rem; color: var(--muted); background: #edf2f6;
+      border: 1px solid var(--border); border-radius: 999px; font-size: .74rem; font-weight: 800; letter-spacing: .02em;
+    }
+    .result-description { margin-bottom: 1rem; color: var(--muted); font-size: .92rem; }
+    .result-block { padding-top: .9rem; border-top: 1px solid var(--border); }
+    .result-block + .result-block { margin-top: .9rem; }
+    .result-content { min-height: 2.5rem; }
+    .placeholder { margin: 0; color: #6b7f90; font-size: .88rem; font-style: italic; }
+    .result-panel.READY_FOR_PILOT { border-top-color: #15803d; }
+    .result-panel.READY_FOR_PILOT .status-badge { color: #166534; background: #dcfce7; border-color: #86efac; }
+    .result-panel.REVIEW_REQUIRED { border-top-color: #c47b08; }
+    .result-panel.REVIEW_REQUIRED .status-badge { color: #854d0e; background: #fef3c7; border-color: #fcd34d; }
+    .result-panel.NOT_READY { border-top-color: #b42318; }
+    .result-panel.NOT_READY .status-badge { color: #991b1b; background: #fee2e2; border-color: #fca5a5; }
+    .site-footer { padding: 1.5rem 0; color: #cbdbe5; background: var(--navy-950); border-top: 4px solid var(--teal-600); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
+    .footer-inner p { margin: 0; font-size: .82rem; }
+    .footer-inner strong { color: #fff; }
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+      .header-inner { flex-direction: column; }
+      .education-pill { align-self: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .container { width: min(100% - 1.25rem, 1180px); }
+      .site-header { padding: 1.7rem 0 1.85rem; }
+      .brand { align-items: flex-start; gap: .8rem; }
+      .brand-mark { flex-basis: 2.8rem; height: 2.8rem; }
+      .page-shell { padding-top: 1.1rem; }
+      .disclaimer { padding: .9rem 1rem; }
+      .section-heading, .result-header { flex-direction: column; gap: .55rem; }
+      .form-actions .button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <div>
+          <p class="eyebrow">Public-Sector Readiness Toolkit</p>
+          <h1>Civic AI Readiness Lab</h1>
+          <p class="subtitle">Responsible AI Use-Case Screening for Public Agencies</p>
+        </div>
+      </div>
+      <p class="education-pill">Educational use only</p>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <div class="container">
+      <section class="disclaimer" aria-labelledby="disclaimer-heading">
+        <span class="disclaimer-icon" aria-hidden="true">i</span>
+        <div>
+          <h2 id="disclaimer-heading">Educational use only</h2>
+          <p>This screening supports learning and early discussion. It does not provide legal advice, certify compliance, or replace formal privacy, security, or procurement review. Screening results do not authorize deployment.</p>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="panel" aria-labelledby="screening-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Screening form</p>
+              <h2 id="screening-heading">Assess an AI use case</h2>
+            </div>
+            <span class="step-label">5 required fields</span>
+          </div>
+          <p class="section-intro">Answer each question for the planned use case. No answers are selected by default.</p>
+          <p id="form-notice" class="form-notice" role="status" aria-live="polite" hidden></p>
+
+          <form id="screening-form" class="screening-form">
+            <div class="field-group">
+              <label for="use-case-title">Use case title <span class="required-mark" aria-hidden="true">*</span></label>
+              <p id="use-case-title-help" class="field-help">Use a short, non-confidential name for the proposed use case.</p>
+              <input class="text-input" type="text" id="use-case-title" name="title" required maxlength="120" autocomplete="off" aria-describedby="use-case-title-help" placeholder="e.g., Public Information Assistant">
+            </div>
+
+            <fieldset class="question-set" id="question-contains-sensitive-data" aria-describedby="help-contains-sensitive-data">
+              <legend>Does the use case involve sensitive data?</legend>
+              <p id="help-contains-sensitive-data" class="field-help">Consider personal, confidential, financial, health, or restricted information.</p>
+              <div class="radio-row">
+                <label class="radio-option" for="contains_sensitive_data_yes"><input type="radio" id="contains_sensitive_data_yes" name="contains_sensitive_data" value="yes"> <span>Yes</span></label>
+                <label class="radio-option" for="contains_sensitive_data_no"><input type="radio" id="contains_sensitive_data_no" name="contains_sensitive_data" value="no"> <span>No</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question-set" id="question-makes-adverse-decision" aria-describedby="help-makes-adverse-decision">
+              <legend>Does the system make or materially shape adverse decisions?</legend>
+              <p id="help-makes-adverse-decision" class="field-help">Examples include denial, penalty, ranking, eligibility, or enforcement outcomes.</p>
+              <div class="radio-row">
+                <label class="radio-option" for="makes_adverse_decision_yes"><input type="radio" id="makes_adverse_decision_yes" name="makes_adverse_decision" value="yes"> <span>Yes</span></label>
+                <label class="radio-option" for="makes_adverse_decision_no"><input type="radio" id="makes_adverse_decision_no" name="makes_adverse_decision" value="no"> <span>No</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question-set" id="question-human-review" aria-describedby="help-human-review">
+              <legend>Is meaningful human review built into the workflow?</legend>
+              <p id="help-human-review" class="field-help">A qualified person reviews outputs and can correct or override them before action.</p>
+              <div class="radio-row">
+                <label class="radio-option" for="human_review_yes"><input type="radio" id="human_review_yes" name="human_review" value="yes"> <span>Yes</span></label>
+                <label class="radio-option" for="human_review_no"><input type="radio" id="human_review_no" name="human_review" value="no"> <span>No</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question-set" id="question-source-verified" aria-describedby="help-source-verified">
+              <legend>Are the system's information sources verified?</legend>
+              <p id="help-source-verified" class="field-help">Sources are authoritative, current, and reviewed for accuracy before use.</p>
+              <div class="radio-row">
+                <label class="radio-option" for="source_verified_yes"><input type="radio" id="source_verified_yes" name="source_verified" value="yes"> <span>Yes</span></label>
+                <label class="radio-option" for="source_verified_no"><input type="radio" id="source_verified_no" name="source_verified" value="no"> <span>No</span></label>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button class="button button-primary" type="submit" id="screening-submit">Run Screening</button>
+              <button class="button button-secondary" type="button" id="start-new-screening">Start New Screening</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="side-stack">
+          <section class="panel examples-panel" aria-labelledby="examples-heading">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Synthetic scenarios</p>
+                <h2 id="examples-heading">Try an example</h2>
+              </div>
+            </div>
+            <p class="section-intro">Select a fictional use case to explore the screening workflow. No real agency or personal data is included.</p>
+            <div class="example-list">
+              <button class="example-button" type="button" id="example-public-information" data-example="public-information" aria-label="Use synthetic example: Public Information Assistant">
+                <span class="example-title">Public Information Assistant</span>
+                <span class="example-arrow" aria-hidden="true">&rarr;</span>
+                <span class="example-description">Answers general questions from approved public information.</span>
+              </button>
+              <button class="example-button" type="button" id="example-sensitive-employee-records" data-example="sensitive-employee-records" aria-label="Use synthetic example: Sensitive Employee Records">
+                <span class="example-title">Sensitive Employee Records</span>
+                <span class="example-arrow" aria-hidden="true">&rarr;</span>
+                <span class="example-description">Drafts responses using confidential personnel records.</span>
+              </button>
+              <button class="example-button" type="button" id="example-automated-benefits-denial" data-example="automated-benefits-denial" aria-label="Use synthetic example: Automated Benefits Denial">
+                <span class="example-title">Automated Benefits Denial</span>
+                <span class="example-arrow" aria-hidden="true">&rarr;</span>
+                <span class="example-description">Issues eligibility denials automatically without human review.</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel result-panel" id="result-panel" aria-labelledby="result-heading" aria-live="polite" tabindex="-1">
+            <div class="result-header">
+              <div>
+                <p class="section-kicker">Screening result</p>
+                <h2 id="result-heading">Readiness summary</h2>
+              </div>
+              <span class="status-badge" id="result-status">Not run</span>
+            </div>
+            <p class="result-description" id="result-status-description">Complete the screening form to generate a readiness status.</p>
+            <div class="result-block">
+              <h3>Reasons</h3>
+              <div class="result-content" id="result-reasons">
+                <p class="placeholder">Supporting reasons will appear here.</p>
+              </div>
+            </div>
+            <div class="result-block">
+              <h3>Recommended actions</h3>
+              <div class="result-content" id="result-actions">
+                <p class="placeholder">Recommended next steps will appear here.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Civic AI Readiness Lab</strong> &mdash; educational screening prototype.</p>
+      <p>Do not enter confidential, personal, or sensitive information.</p>
+    </div>
+  </footer>
+  <script>
+    const booleanFields = [
+      "contains_sensitive_data",
+      "makes_adverse_decision",
+      "human_review",
+      "source_verified"
+    ];
+    const disclaimer = "Screening results do not authorize deployment.";
+    const originalSubmitLabel = "Run Screening";
+    const originalResultDescription = "Complete the screening form to generate a readiness status.";
+    const originalReasonPlaceholder = "Supporting reasons will appear here.";
+    const originalActionPlaceholder = "Recommended next steps will appear here.";
+    const formNotice = document.getElementById("form-notice");
+    const syntheticExamples = {
+      "public-information": {
+        title: "Synthetic Public Information Assistant",
+        contains_sensitive_data: false,
+        makes_adverse_decision: false,
+        human_review: true,
+        source_verified: true
+      },
+      "sensitive-employee-records": {
+        title: "Synthetic Employee Records Assistant",
+        contains_sensitive_data: true,
+        makes_adverse_decision: false,
+        human_review: true,
+        source_verified: true
+      },
+      "automated-benefits-denial": {
+        title: "Synthetic Automated Benefits Denial",
+        contains_sensitive_data: false,
+        makes_adverse_decision: true,
+        human_review: false,
+        source_verified: true
+      }
+    };
+    let submitButtonPending = false;
+    let activeSyntheticExampleKey = null;
+
+    function collectScenario() {
+      const title = document.getElementById("use-case-title").value.trim();
+      if (!title) return null;
+
+      const values = {};
+      for (const field of booleanFields) {
+        const choice = document.querySelector(`input[name="${field}"]:checked`);
+        if (!choice) return null;
+        if (choice.value === "yes") values[field] = true;
+        else if (choice.value === "no") values[field] = false;
+        else return null;
+      }
+
+      return {
+        title,
+        contains_sensitive_data: values.contains_sensitive_data,
+        makes_adverse_decision: values.makes_adverse_decision,
+        human_review: values.human_review,
+        source_verified: values.source_verified
+      };
+    }
+
+    const API_ENDPOINT = "/evaluate";
+    const allowedStatuses = new Set([
+      "READY_FOR_PILOT",
+      "REVIEW_REQUIRED",
+      "NOT_READY"
+    ]);
+
+    function isNonemptyStringList(value) {
+      return (
+        Array.isArray(value) &&
+        value.length > 0 &&
+        value.every((item) => typeof item === "string" && item.trim() !== "")
+      );
+    }
+
+    function isValidResult(result) {
+      return (
+        typeof result === "object" &&
+        result !== null &&
+        !Array.isArray(result) &&
+        allowedStatuses.has(result.status) &&
+        isNonemptyStringList(result.reasons) &&
+        isNonemptyStringList(result.recommended_actions)
+      );
+    }
+
+    function renderResultList(container, items) {
+      const list = document.createElement("ul");
+      for (const item of items) {
+        const listItem = document.createElement("li");
+        listItem.textContent = item;
+        list.appendChild(listItem);
+      }
+      container.replaceChildren(list);
+    }
+
+    function createPlaceholder(text) {
+      const paragraph = document.createElement("p");
+      paragraph.classList.add("placeholder");
+      paragraph.textContent = text;
+      return paragraph;
+    }
+
+    function setFormControlsBusy(isBusy) {
+      const startButton = document.getElementById("start-new-screening");
+      const exampleButtons = document.querySelectorAll(".example-button[data-example]");
+      startButton.disabled = isBusy;
+      for (const exampleButton of exampleButtons) {
+        exampleButton.disabled = isBusy;
+      }
+      for (const input of document.querySelectorAll("#screening-form input")) {
+        input.disabled = isBusy;
+      }
+    }
+
+    function resetResultPanel() {
+      const resultPanel = document.getElementById("result-panel");
+      const statusElement = document.getElementById("result-status");
+      const descriptionElement = document.getElementById("result-status-description");
+      const reasonsElement = document.getElementById("result-reasons");
+      const actionsElement = document.getElementById("result-actions");
+      resultPanel.classList.remove("READY_FOR_PILOT", "REVIEW_REQUIRED", "NOT_READY");
+      statusElement.textContent = "Not run";
+      descriptionElement.textContent = originalResultDescription;
+      reasonsElement.replaceChildren(createPlaceholder(originalReasonPlaceholder));
+      actionsElement.replaceChildren(createPlaceholder(originalActionPlaceholder));
+    }
+
+    function applySyntheticExample(exampleKey) {
+      const example = syntheticExamples[exampleKey];
+      if (!example) return;
+
+      const selections = new Map();
+      for (const field of booleanFields) {
+        const value = example[field] ? "yes" : "no";
+        const input = document.querySelector(`input[name="${field}"][value="${value}"]`);
+        if (!input) return;
+        selections.set(field, input);
+      }
+
+      if (activeSyntheticExampleKey !== exampleKey) {
+        resetResultPanel();
+      }
+
+      document.getElementById("use-case-title").value = example.title;
+      for (const input of selections.values()) {
+        input.checked = true;
+      }
+
+      activeSyntheticExampleKey = exampleKey;
+      formNotice.hidden = false;
+      formNotice.textContent =
+        "Form populated with the synthetic example and ready for screening. Review the answers, then select Run Screening.";
+    }
+
+    function startNewScreening() {
+      activeSyntheticExampleKey = null;
+      document.getElementById("use-case-title").value = "";
+      for (const field of booleanFields) {
+        const choices = document.querySelectorAll(`input[name="${field}"]`);
+        for (const choice of choices) {
+          choice.checked = false;
+        }
+      }
+
+      resetResultPanel();
+
+      const submitButton = document.getElementById("screening-submit");
+      submitButton.disabled = false;
+      submitButton.removeAttribute("aria-busy");
+      submitButton.textContent = originalSubmitLabel;
+
+      formNotice.hidden = false;
+      formNotice.textContent = "Screening cleared. Enter a new use case to begin.";
+    }
+
+    function showScreeningError(statusElement, descriptionElement, reasonsElement, actionsElement) {
+      statusElement.textContent = "Unavailable";
+      descriptionElement.textContent =
+        "Screening could not be completed. Check the local service and try again. " + disclaimer;
+      reasonsElement.replaceChildren();
+      actionsElement.replaceChildren();
+    }
+
+    async function submitScenario(scenario, submitButton) {
+      const resultPanel = document.getElementById("result-panel");
+      const statusElement = document.getElementById("result-status");
+      const descriptionElement = document.getElementById("result-status-description");
+      const reasonsElement = document.getElementById("result-reasons");
+      const actionsElement = document.getElementById("result-actions");
+      const submitLabel = submitButton.textContent;
+
+      resultPanel.classList.remove("READY_FOR_PILOT", "REVIEW_REQUIRED", "NOT_READY");
+      statusElement.textContent = "Processing…";
+      descriptionElement.textContent =
+        "The screening is being evaluated. " + disclaimer;
+      reasonsElement.replaceChildren();
+      actionsElement.replaceChildren();
+      submitButton.disabled = true;
+      submitButton.setAttribute("aria-busy", "true");
+      submitButton.textContent = "Processing…";
+
+      try {
+        const response = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(scenario)
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP request failed");
+        }
+
+        const result = await response.json();
+        if (!isValidResult(result)) {
+          throw new Error("Invalid response");
+        }
+
+        resultPanel.classList.add(result.status);
+        statusElement.textContent = result.status;
+        descriptionElement.textContent = "Educational use only. " + disclaimer;
+        renderResultList(reasonsElement, result.reasons);
+        renderResultList(actionsElement, result.recommended_actions);
+      } catch {
+        resultPanel.classList.remove("READY_FOR_PILOT", "REVIEW_REQUIRED", "NOT_READY");
+        showScreeningError(
+          statusElement,
+          descriptionElement,
+          reasonsElement,
+          actionsElement
+        );
+      } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute("aria-busy");
+        submitButton.textContent = submitLabel;
+      }
+    }
+
+    document.getElementById("screening-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (submitButtonPending) return;
+
+      const scenario = collectScenario();
+      const statusDescription = document.getElementById("result-status-description");
+      if (!scenario) {
+        statusDescription.textContent =
+          `Enter a non-blank title and select Yes or No for every question. ${disclaimer}`;
+        return;
+      }
+
+      submitButtonPending = true;
+      setFormControlsBusy(true);
+      submitScenario(scenario, document.getElementById("screening-submit")).finally(() => {
+        setFormControlsBusy(false);
+        submitButtonPending = false;
+      });
+    });
+
+    document.getElementById("screening-form").addEventListener("input", () => {
+      activeSyntheticExampleKey = null;
+      formNotice.hidden = true;
+      formNotice.textContent = "";
+      resetResultPanel();
+    });
+
+    for (const exampleButton of document.querySelectorAll(".example-button[data-example]")) {
+      exampleButton.addEventListener("click", () => {
+        if (submitButtonPending) return;
+        applySyntheticExample(exampleButton.dataset.example);
+      });
+    }
+
+    document.getElementById("start-new-screening").addEventListener("click", () => {
+      if (submitButtonPending) return;
+      startNewScreening();
+    });
+
+  </script>
+</body>
+</html>
